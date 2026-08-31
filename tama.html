@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#8fdcff">
+  <title>Tama Store & AM Premium Generator</title>
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    /* ─── VARIABLES & BASE STYLES ─── */
+    :root {
+      --bg: #8fdcff;
+      --paper: #fffdf8;
+      --ink: #171717;
+      --muted: #5d5b58;
+      --line: #171717;
+      --accent: #b9ff4a;
+      --purple: #8b5cf6;
+      --yellow: #ffd84d;
+      --cyan: #74e7ff;
+      --lime: #b9ff4a;
+      --pink: #ff7ce5;
+      --orange: #ff9f43;
+      --hero-cyan: #82e7ff;
+      --shadow: 6px 6px 0 #171717;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-weight: 500;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        linear-gradient(white 2px, transparent 2px),
+        linear-gradient(90deg, white 2px, transparent 2px);
+      background-size: 40px 40px;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* ─── PRELOADER / LOADING SCREEN ─── */
+    #loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      background-image:
+        linear-gradient(white 2px, transparent 2px),
+        linear-gradient(90deg, white 2px, transparent 2px);
+      background-size: 40px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    #loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+    .loading-box {
+      background: var(--paper);
+      padding: 24px 30px;
+      border: 4px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 8px 8px 0 var(--ink);
+      text-align: center;
+      animation: pulse 1.5s infinite ease-in-out;
+    }
+    .loading-img {
+      width: 130px;
+      height: 130px;
+      border-radius: 20px;
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      object-fit: cover;
+      margin-bottom: 15px;
+    }
+    .loading-text {
+      font-family: "Archivo Black", sans-serif;
+      font-size: 18px;
+      color: var(--ink);
+      background: var(--yellow);
+      padding: 6px 14px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: 3px 3px 0 var(--ink);
+      display: inline-block;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    /* ─── CONFETTI CANVAS ─── */
+    #confettiCanvas {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9998;
+    }
+
+    /* ─── LAYOUT CONTAINERS ─── */
+    .container {
+      width: min(1100px, calc(100% - 24px));
+      margin: auto;
+      padding-bottom: 40px;
+    }
+
+    /* ─── NAVIGATION & SIDEBAR ─── */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+    }
+    .logo {
+      padding: 10px 15px;
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      border-radius: 12px;
+      font-weight: 900;
+    }
+    .status {
+      background: var(--lime);
+      padding: 8px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 3px 3px 0 var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .menu-btn {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      width: 55px;
+      height: 55px;
+      font-size: 24px;
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      border-radius: 12px;
+      cursor: pointer;
+      z-index: 1001;
+    }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      right: -280px;
+      width: 260px;
+      height: 100%;
+      background: #fff;
+      padding: 20px;
+      border-left: 3px solid var(--ink);
+      box-shadow: -6px 0 0 var(--ink);
+      transition: .25s;
+      z-index: 1000;
+      overflow-y: auto;
+    }
+    .sidebar.active { right: 0; }
+    .sidebar a {
+      display: block;
+      margin: 10px 0;
+      padding: 12px;
+      background: var(--cyan);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      text-decoration: none;
+      color: #000;
+      font-weight: 700;
+    }
+    .sidebar a.admin-link {
+      background: var(--lime);
+      font-size: 13px;
+    }
+    .close { font-size: 28px; cursor: pointer; float: right; }
+
+    /* ─── AM GENERATOR CARD STYLES ─── */
+    .generator-card {
+      background: var(--paper);
+      border: 3px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: clamp(20px, 4vw, 34px);
+      max-width: 800px;
+      margin: 10px auto 40px;
+    }
+    .generator-top, .activity-head, .progress-meta, .safety-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .generator-top { gap: 12px; margin-bottom: 25px; }
+
+    .brand-chip, .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .status-pill { background: var(--accent); box-shadow: 3px 3px 0 var(--line); }
+    .status-dot, .live-dot {
+      width: 8px;
+      height: 8px;
+      background: #0b7c4d;
+      border: 2px solid var(--line);
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .status-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
+    .live-dot { background: #18a96b; animation: pulse-dot 1.3s ease-in-out infinite; }
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.6; }
+    }
+
+    .nb-brand {
+      position: relative;
+      background: #ffd84d !important;
+      border: 2.5px solid var(--line) !important;
+      box-shadow: 4px 4px 0 var(--line) !important;
+      overflow: visible !important;
+      font-size: 13px !important;
+      padding: 9px 14px !important;
+      gap: 9px !important;
+    }
+    .nb-brand .crown-icon { color: var(--ink); font-size: 17px; }
+    .nb-brand::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 12px;
+      height: 12px;
+      background: #b9ff4a;
+      border: 2px solid var(--line);
+      border-radius: 50%;
+      z-index: 2;
+    }
+    .nb-brand::after {
+      content: 'v1.0';
+      position: absolute;
+      bottom: -9px;
+      left: 10px;
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: .1em;
+      background: var(--ink);
+      color: #ffd84d;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1.5px solid var(--ink);
+    }
+
+    .generator-heading { margin-bottom: 27px; }
+    .eyebrow, .section-kicker {
+      margin: 0 0 7px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .13em;
+    }
+    .generator-heading h2 {
+      margin: 0;
+      font-size: clamp(26px, 5vw, 42px);
+      line-height: 1.05;
+      letter-spacing: -.04em;
+      font-weight: 800;
+      font-family: 'Archivo Black', sans-serif;
+    }
+    .generator-heading > p:last-child {
+      color: var(--muted);
+      max-width: 610px;
+      line-height: 1.55;
+      margin: 12px 0 0;
+      font-weight: 500;
+    }
+
+    .progress-wrap { margin-bottom: 25px; }
+    .progress-meta { font-size: 11px; font-weight: 800; margin-bottom: 8px; }
+    .progress-meta span:last-child { color: #6b6862; }
+    .progress-track { height: 11px; background: #ddd9d0; border: 2px solid var(--line); overflow: hidden; border-radius: 999px; }
+    .progress-fill { width: 50%; height: 100%; background: var(--ink); transition: width .3s ease; }
+
+    .step { animation: appear .22s ease-out; }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .field-block { margin-bottom: 16px; }
+    .field-block label { display: block; margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .1em; }
+    .input-wrap { position: relative; }
+    .input-wrap svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 21px;
+      height: 21px;
+      color: #5f5b56;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .input-wrap input {
+      width: 100%;
+      height: 61px;
+      padding: 0 14px 0 42px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      outline: none;
+      background: #f0eee9;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 600;
+      box-shadow: 3px 3px 0 var(--line);
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+      position: relative;
+      z-index: 1;
+    }
+    .input-wrap input::placeholder { color: #8b8780; }
+    .input-wrap input:focus { background: #fff; transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--line); }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 61px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      background: var(--ink);
+      color: #fff;
+      box-shadow: 5px 5px 0 var(--purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .primary-btn svg { width: 22px; height: 22px; }
+    .primary-btn:hover { transform: translate(2px,2px); box-shadow: 3px 3px 0 var(--purple); }
+    .primary-btn:active { transform: translate(5px,5px); box-shadow: none; }
+    .primary-btn:disabled { opacity: .65; cursor: wait; }
+
+    .instruction-card {
+      display: flex;
+      gap: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      background: #fff0a8;
+      box-shadow: 4px 4px 0 var(--line);
+    }
+    .instruction-icon {
+      width: 40px; height: 40px;
+      border: 2px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+    .instruction-icon svg { width: 21px; height: 21px; }
+    .instruction-card strong { font-size: 13px; }
+    .instruction-card p { margin: 4px 0 0; color: #57534e; font-size: 13px; line-height: 1.45; font-weight: 500; }
+
+    .success-activate-card {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px;
+      margin-bottom: 18px;
+      border: 2.5px solid var(--line);
+      border-radius: 14px;
+      background: #b9ff4a;
+      box-shadow: 5px 5px 0 var(--line);
+      animation: appear .3s ease-out;
+    }
+    .success-icon-wrap {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      border: 2.5px solid var(--line);
+      border-radius: 12px;
+      background: var(--ink);
+      color: #b9ff4a;
+      display: grid;
+      place-items: center;
+      box-shadow: 3px 3px 0 var(--line);
+    }
+    .success-text strong {
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: -.01em;
+      display: block;
+      margin-bottom: 5px;
+    }
+    .success-text p {
+      margin: 0;
+      color: #2d2d2d;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+    .success-email {
+      display: inline-block;
+      background: var(--ink);
+      color: #b9ff4a;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 1px 7px;
+      border-radius: 5px;
+      border: 1.5px solid var(--ink);
+      vertical-align: middle;
+      margin: 2px 2px;
+    }
+
+    .reset-btn {
+      width: 100%;
+      min-height: 54px;
+      margin-top: 12px;
+      border: 2.5px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 4px 4px 0 var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      transition: transform .12s ease, box-shadow .12s ease;
+      animation: appear .25s ease-out;
+    }
+    .reset-btn:hover { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--line); }
+    .reset-btn:active { transform: translate(4px,4px); box-shadow: none; }
+
+    .btn-disabled-permanent {
+      opacity: 0.45 !important;
+      cursor: not-allowed !important;
+      pointer-events: none !important;
+    }
+
+    .response {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-top: 18px;
+      padding: 15px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      background: #d7ffd0;
+      box-shadow: 4px 4px 0 var(--line);
+      animation: appear .22s ease-out;
+    }
+    .response.error { background: #ffd4d4; }
+    .response.info { background: #d9efff; }
+    .response pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 600 13px/1.5 'Space Grotesk', sans-serif; }
+
+    .activity-card {
+      margin-top: 22px;
+      border: 2px solid var(--line);
+      border-radius: 13px;
+      background: #171717;
+      color: #f8f5ed;
+      box-shadow: 5px 5px 0 var(--cyan);
+      padding: 16px;
+    }
+    .activity-head { gap: 14px; }
+    .activity-head > div { display: flex; flex-direction: column; gap: 2px; }
+    .activity-head strong { font-size: 15px; letter-spacing: .02em; }
+    .activity-head .section-kicker { color: #bcb8af; margin: 0; }
+    .icon-btn {
+      width: 39px; height: 39px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #f8f5ed;
+      border-radius: 99px;
+      background: transparent;
+      color: #f8f5ed;
+    }
+    .icon-btn svg { width: 18px; height: 18px; }
+    .icon-btn:hover { background: #f8f5ed; color: #171717; }
+    .activity-card pre {
+      margin: 15px 0 0;
+      max-height: 170px;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #ddd8ce;
+      font: 500 12px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .safety-row { gap: 10px; margin-top: 20px; }
+    .mini-card {
+      flex: 1;
+      min-height: 44px;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      background: #f0eee9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 3px 3px 0 var(--line);
+    }
+    .mini-card svg { width: 18px; height: 18px; }
+
+    .animate-spin { animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── HERO & STORE SECTIONS STYLES ─── */
+    .hero { text-align: center; padding: 20px 0 34px; }
+    .badge {
+      display: inline-block;
+      background: #d8c7ff;
+      padding: 8px 14px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 4px 4px 0 var(--ink);
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .hero img {
+      width: 170px;
+      border-radius: 22px;
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      margin: 20px 0;
+    }
+    .hero h1 {
+      font-family: "Archivo Black", sans-serif;
+      font-size: clamp(32px, 6vw, 48px);
+      margin: 0;
+    }
+    .hero-title {
+      display: inline-block;
+      background: var(--cyan);
+      padding: 8px 18px;
+      margin-top: 12px;
+      border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink);
+      font-family: "Archivo Black", sans-serif;
+    }
+    .hero p { color: #444; max-width: 600px; margin: 18px auto; }
+
+    .total-sales-badge {
+      display: inline-block;
+      margin-top: 15px;
+      background: var(--lime);
+      padding: 10px 20px;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 4px 4px 0 var(--ink);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 760px;
+      margin: 20px auto 0;
+    }
+    .feature-card {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 4px 4px 0 var(--line);
+      padding: 12px 10px;
+      font-size: 15px;
+    }
+    .feature-card:nth-child(1) svg { color: #0a9d65; }
+    .feature-card:nth-child(2) svg { color: var(--purple); }
+    .feature-card:nth-child(3) svg { color: #e6a900; }
+    .feature-card svg { width: 22px; height: 22px; flex: 0 0 auto; }
+
+    /* ─── PRODUK ─── */
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+    .product {
+      background: var(--paper);
+      padding: 18px;
+      border: 3px solid var(--ink);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .icon {
+      width: 60px;
+      height: 60px;
+      background: var(--yellow);
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      font-size: 28px;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .price { font-size: 24px; font-weight: 900; margin: 10px 0 5px 0; }
+    .sold-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--orange);
+      color: #000;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      margin-bottom: 12px;
+      width: fit-content;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .buy {
+      width: 100%;
+      padding: 13px;
+      background: #171717;
+      color: #fff;
+      border: 2px solid #171717;
+      border-radius: 10px;
+      box-shadow: 4px 4px 0 var(--lime);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ─── AI ASSISTANT SECTION ─── */
+    .ai-section {
+      background: var(--pink);
+      padding: 20px;
+      border: 3px solid var(--ink);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+      margin-top: 30px;
+    }
+    .ai-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .ai-badge { background: #fff; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 6px; font-size: 11px; font-weight: 800; }
+    .ai-chatbox {
+      background: #fff;
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      height: 180px;
+      overflow-y: auto;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .chat-msg {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      max-width: 85%;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .chat-msg.user { background: var(--cyan); align-self: flex-end; }
+    .chat-msg.bot { background: var(--yellow); align-self: flex-start; }
+    .ai-input-group { display: flex; gap: 8px; }
+    .ai-input {
+      flex: 1;
+      padding: 12px;
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      font-weight: 700;
+      outline: none;
+    }
+    .ai-send {
+      padding: 12px 20px;
+      background: var(--lime);
+      border: 3px solid var(--ink);
+      border-radius: 10px;
+      font-weight: 800;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    /* ─── INFO & DONASI BOX ─── */
+    .box {
+      margin-top: 25px;
+      background: var(--yellow);
+      padding: 18px;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+    .note {
+      margin-top: 15px;
+      background: var(--lime);
+      padding: 12px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      font-weight: 800;
+    }
+
+    /* ─── MODAL SELECTION ─── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-content {
+      background: var(--paper);
+      padding: 24px;
+      border: 3px solid var(--ink);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+      max-width: 320px;
+      width: 90%;
+      text-align: center;
+    }
+    .modal-btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      background: var(--cyan);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 3px 3px 0 var(--ink);
+      font-weight: 800;
+      text-decoration: none;
+      color: #000;
+    }
+
+    .watermark {
+      width: fit-content;
+      margin: 25px auto 10px;
+      padding: 7px 11px;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 3px 3px 0 var(--line);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .12em;
+    }
+
+    footer { text-align: center; margin-top: 20px; font-weight: 800; font-size: 11px; }
+
+    /* ─── RESPONSIVE RULES ─── */
+    @media (max-width: 650px) {
+      .generator-card { border-width: 2px; border-radius: 15px; box-shadow: 5px 5px 0 var(--ink); padding: 18px 15px; }
+      .generator-top { align-items: flex-start; }
+      .brand-chip, .status-pill { font-size: 10px; padding: 7px 9px; }
+      .generator-heading h2 { font-size: 28px; }
+      .generator-heading > p:last-child { font-size: 13px; }
+      .input-wrap input, .primary-btn { min-height: 54px; height: 54px; }
+      .safety-row { align-items: stretch; flex-direction: column; }
+      .mini-card { min-height: 42px; }
+      .feature-grid { gap: 8px; margin-top: 15px; }
+      .feature-card { min-height: 50px; padding: 8px 4px; gap: 5px; font-size: 11px; }
+      .feature-card svg { width: 16px; height: 16px; }
+      .nb-brand { font-size: 11px !important; padding: 8px 10px !important; }
+      .success-activate-card { padding: 13px; gap: 10px; }
+      .success-icon-wrap { width: 40px; height: 40px; flex: 0 0 40px; }
+      .reset-btn { min-height: 50px; font-size: 14px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loading-box">
+      <img src="1000343565.png" alt="Loading..." class="loading-img">
+      <br>
+      <div class="loading-text">MEMUAT TAMA STORE...</div>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Navigation Toggle -->
+  <button class="menu-btn" onclick="toggleMenu()" aria-label="Buka Menu">☰</button>
+
+  <!-- Sidebar -->
+  <div id="sidebar" class="sidebar">
+    <span class="close" onclick="toggleMenu()">✕</span>
+    <h2>👑 Tama Store</h2>
+    <a href="#am-generator">⚡ AM Generator</a>
+    <a href="#produk">🛒 Produk</a>
+    <a href="#ai-assistant">🤖 AI Assistant</a>
+    <a href="#donasi">💖 Donasi</a>
+    <a href="#info">📖 Penjelasan</a>
+    <hr style="border: 1px solid var(--ink); margin: 15px 0;">
+    <b style="font-size: 13px;">HUBUNGI ADMIN:</b>
+    <a href="https://wa.me/6285122688033" class="admin-link">📞 Admin 1 (0851-2268-8033)</a>
+    <a href="https://wa.me/6281328631881" class="admin-link">📞 Admin 2 (0813-2863-1881)</a>
+  </div>
+
+  <div class="container">
+
+    <nav>
+      <div class="logo">👑 TAMA STORE</div>
+      <div class="status">● ONLINE</div>
+    </nav>
+
+    <!-- SECTION 1: ALIGHT MOTION GENERATOR FITUR -->
+    <section id="am-generator" class="generator-card" aria-label="Premium activation generator">
+      <div class="generator-top">
+        <div class="brand-chip nb-brand">
+          <i class="fa-solid fa-crown crown-icon" aria-hidden="true"></i>
+          <span> Tamzy </span>
+          <div class="nb-brand-accent"></div>
+        </div>
+        <div class="status-pill"><span class="status-dot"></span> GRATIS</div>
+      </div>
+
+      <div class="generator-heading">
+        <p class="eyebrow">ALIGHT MOTION PREMIUM</p>
+        <h2>Aktivasi Premium<br><span>dalam 2 langkah.</span></h2>
+        <p>Masukkan email akun Alight Motion kamu yang sudah terdaftar, lalu verifikasi magic link dari email.</p>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta"><span>STEP 1</span><span id="progressText">EMAIL ADDRESS</span></div>
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+      </div>
+
+      <div class="step" id="step1">
+        <div class="field-block">
+          <label for="email">EMAIL ADDRESS</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            <input type="email" id="email" placeholder="Masukkan email kamu..." autocomplete="email">
+          </div>
+        </div>
+        <button id="sendBtn" class="primary-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7.4 18-3.4-7.2L3 10.4 21 3Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M10.2 13.8 21 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span>Send verification link</span>
+        </button>
+      </div>
+
+      <div class="step hidden" id="step2">
+        <div class="instruction-card" id="instructionCard">
+          <div class="instruction-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 8h10M7 12h7M7 16h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <strong>CEK EMAIL KAMU</strong>
+            <p>Buka Gmail atau Spam, cari email dari Alight Motion, klik magic link, lalu salin seluruh URL dari browser.</p>
+          </div>
+        </div>
+
+        <div class="success-activate-card hidden" id="successCard">
+          <div class="success-icon-wrap">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <div class="success-text">
+            <strong>Selamat! Akun Berhasil Diaktivasi</strong>
+            <p id="successDesc">Lisensi Alight Motion Premium telah aktif. <span class="success-email" id="successEmail"></span> Silahkan login di aplikasi Alight Motion Anda.</p>
+          </div>
+        </div>
+
+        <div class="field-block" id="linkFieldBlock">
+          <label for="magicLink">VERIFICATION LINK</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.1.1l2-2a5 5 0 0 0-7.1-7.1l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.1-.1l-2 2A5 5 0 0 0 12 20l1.2-1.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="text" id="magicLink" placeholder="Paste magic link di sini..." autocomplete="off">
+          </div>
+        </div>
+
+        <button id="verifyBtn" class="primary-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Verify & Activate Premium</span>
+        </button>
+
+        <button id="resetBtn" class="reset-btn hidden" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/>
+          </svg>
+          <span>Aktivasi Akun Lain</span>
+        </button>
+      </div>
+
+      <div id="response" class="response hidden" role="status" aria-live="polite">
+        <pre id="responseContent"></pre>
+      </div>
+
+      <div class="activity-card">
+        <div class="activity-head">
+          <div>
+            <span class="section-kicker">LIVE PROCESS</span>
+            <strong>ACTIVITY LOG</strong>
+          </div>
+          <button id="clearLog" class="icon-btn" type="button" aria-label="Hapus activity log">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <pre id="log">[SYSTEM] Free AM Generator Ready.
+[INFO] Masukkan email Alight Motion kamu untuk memulai.</pre>
+      </div>
+
+      <div class="safety-row">
+        <div class="mini-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.9 8.1 7 10 4.1-1.9 7-5.3 7-10V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>100% AMAN</span>
+        </div>
+        <div class="mini-card">
+          <span class="live-dot"></span>
+          <span>PREMIUM ACTIVE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: HERO SECTION -->
+    <section class="hero">
+      <div class="badge">⚡ DIGITAL PREMIUM STORE</div>
+      <br>
+      <img src="1000343565.png" alt="Tama Store">
+      <h1>TAMA STORE</h1>
+      <div class="hero-title">PREMIUM APK & JASA EDIT</div>
+      <p>100% Amanah • No Watermark • Premium 1 Tahun • Fast Proses.</p>
+
+      <div class="feature-grid" aria-label="Fitur Free AM">
+        <div class="feature-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m8 12 2.6 2.6L16.5 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong>No Watermark</strong>
+        </div>
+        <div class="feature-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><polyline points="12 7 12 12 15.5 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong>Durasi 1 Tahun</strong>
+        </div>
+        <div class="feature-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" fill="none" stroke="none" stroke-width="2.2" stroke-linejoin="round"/><path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 3v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 13h6M9 17h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <strong>Support XML</strong>
+        </div>
+      </div>
+
+      <div class="total-sales-badge">
+        🔥 Total Pesanan Berhasil: <b>500+ Transaksi</b>
+      </div>
+    </section>
+
+    <!-- SECTION 3: AI ASSISTANT -->
+    <section id="ai-assistant" class="ai-section">
+      <div class="ai-header">
+        <h3 style="margin:0;">🤖 TAMA AI</h3>
+        <span class="ai-badge">BETA</span>
+      </div>
+      <p style="margin:0 0 10px 0; font-weight:700;">Tanya seputar stok, rekomendasi, atau cara pembayaran ke AI!</p>
+      <div class="ai-chatbox" id="chatbox">
+        <div class="chat-msg bot">Halo! Saya AI Tama Store 🤖. Ada yang bisa saya bantu hari ini?</div>
+      </div>
+      <div class="ai-input-group">
+        <input type="text" id="aiInput" class="ai-input" placeholder="Tulis pertanyaanmu di sini..." onkeypress="handleKeyPress(event)">
+        <button class="ai-send" onclick="sendAIMessage()">KIRIM</button>
+      </div>
+    </section>
+
+    <!-- SECTION 4: LIST PRODUK TOKO -->
+    <h2 id="produk" style="margin-top:40px; font-family: 'Archivo Black', sans-serif;">🛒 Pilih Produk</h2>
+
+    <section class="products">
+      <div class="product">
+        <div>
+          <div class="icon">🎬</div>
+          <h3>AM Premium</h3>
+          <p>Premium 1 Tahun • No Watermark.</p>
+        </div>
+        <div>
+          <div class="price">Rp1.000</div>
+          <div class="sold-count">🔥 123+ Terjual</div>
+          <button class="buy" onclick="openAdminModal('AM Premium Rp1.000')">BELI SEKARANG</button>
+        </div>
+      </div>
+
+      <div class="product">
+        <div>
+          <div class="icon">🛠️</div>
+          <h3>Jasa Edit</h3>
+          <p>Edit sesuai request pembeli.</p>
+        </div>
+        <div>
+          <div class="price">500P</div>
+          <div class="sold-count">🔥 85+ Terjual</div>
+          <button class="buy" onclick="openAdminModal('Jasa Edit 500P')">BELI SEKARANG</button>
+        </div>
+      </div>
+
+      <div class="product">
+        <div>
+          <div class="icon">✨</div>
+          <h3>Wink Premium</h3>
+          <p>Belum tersedia.</p>
+        </div>
+        <div>
+          <div class="price">Coming Soon</div>
+          <div class="sold-count">⏳ 0 Terjual</div>
+          <button class="buy" onclick="openAdminModal('Wink Premium')">INFO STOK</button>
+        </div>
+      </div>
+
+      <div class="product">
+        <div>
+          <div class="icon">✂️</div>
+          <h3>CapCut Premium</h3>
+          <p>Belum tersedia.</p>
+        </div>
+        <div>
+          <div class="price">Coming Soon</div>
+          <div class="sold-count">⏳ 0 Terjual</div>
+          <button class="buy" onclick="openAdminModal('CapCut Premium')">INFO STOK</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: DONASI -->
+    <section id="donasi" class="box">
+      <h3>💖 Donasi Tama Store</h3>
+      <p>Dukung Tama Store agar terus menyediakan premium murah.</p>
+      <b>DANA / GOPAY / OVO</b>
+      <p>085122688033</p>
+      <button class="buy" onclick="openAdminModal('Saya ingin donasi')">DONASI SEKARANG</button>
+    </section>
+
+    <!-- SECTION 6: INFORMASI TOKO -->
+    <section id="info" class="box">
+      <h3>📌 Penjelasan Pembeli</h3>
+      <ul>
+        <li>✅ 100% Amanah.</li>
+        <li>✅ No Watermark.</li>
+        <li>✅ Premium aktif selama 1 Tahun.</li>
+        <li>✅ Klik tombol BELI SEKARANG untuk order lewat WhatsApp Admin.</li>
+        <li>✅ Proses secepat mungkin setelah pembayaran.</li>
+      </ul>
+
+      <div class="note">
+        📚 Kalau admin lagi sekolah, tolong ditunggu ya 😁
+      </div>
+    </section>
+
+    <div class="watermark" aria-label="Watermark">POWERED BY Tamzy</div>
+    <footer>© 2026 TAMA STORE • DIGITAL PREMIUM • ALL RIGHTS RESERVED</footer>
+
+  </div>
+
+  <!-- MODAL PILIH ADMIN WA -->
+  <div id="adminModal" class="modal-overlay">
+    <div class="modal-content">
+      <h3 style="margin-top:0;">📱 Pilih Admin WA</h3>
+      <p style="font-size:14px; font-weight:700;">Silakan pilih salah satu admin untuk melanjutkan pesanan:</p>
+      <button class="modal-btn" onclick="order('6285122688033')">📞 Admin 1 (0851-2268-8033)</button>
+      <button class="modal-btn" onclick="order('6281328631881')" style="background:var(--lime);">📞 Admin 2 (0813-2863-1881)</button>
+      <button onclick="closeAdminModal()" style="background:none; border:none; margin-top:10px; cursor:pointer; font-weight:800;">[ Batal ]</button>
+    </div>
+  </div>
+
+  <script>
+    /* ─── PRELOADER HIDE ─── */
+    window.addEventListener('load', () => {
+      const loadingScreen = document.getElementById('loading-screen');
+      setTimeout(() => {
+        loadingScreen.classList.add('hidden');
+      }, 400);
+    });
+
+    /* ─── AM GENERATOR SYSTEM SCRIPT ─── */
+    const emailInput      = document.getElementById('email');
+    const magicInput      = document.getElementById('magicLink');
+    const sendBtn         = document.getElementById('sendBtn');
+    const verifyBtn       = document.getElementById('verifyBtn');
+    const resetBtn        = document.getElementById('resetBtn');
+    const step1           = document.getElementById('step1');
+    const step2           = document.getElementById('step2');
+    const progressBar     = document.getElementById('progressBar');
+    const progressText    = document.getElementById('progressText');
+    const responseEl      = document.getElementById('response');
+    const responseContent = document.getElementById('responseContent');
+    const logEl           = document.getElementById('log');
+    const clearLogBtn     = document.getElementById('clearLog');
+    const instructionCard = document.getElementById('instructionCard');
+    const successCard     = document.getElementById('successCard');
+    const successEmail    = document.getElementById('successEmail');
+    const linkFieldBlock  = document.getElementById('linkFieldBlock');
+    const confettiCanvas  = document.getElementById('confettiCanvas');
+
+    let currentEmail = '';
+    let currentJobId = null;
+    let premiumActivated = false;
+
+    function addLog(msg) {
+      const t = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      logEl.textContent += `\n[${t}] ${msg}`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function showResponse(message, type = 'info') {
+      responseEl.classList.remove('hidden', 'error', 'info', 'success');
+      responseEl.classList.add(type === 'error' ? 'error' : type === 'success' ? 'success' : 'info');
+      responseContent.textContent = typeof message === 'string'
+        ? message
+        : JSON.stringify(message, null, 2);
+    }
+
+    function setStep(step) {
+      document.querySelectorAll('.step').forEach(el => {
+        el.classList.add('hidden');
+        el.classList.remove('block');
+      });
+      const target = document.getElementById(step);
+      if (target) { target.classList.remove('hidden'); target.classList.add('block'); }
+      const first = step === 'step1';
+      progressBar.style.width = first ? '50%' : '100%';
+      if (progressText) progressText.textContent = first ? 'EMAIL ADDRESS' : 'VERIFICATION LINK';
+    }
+
+    const origHTML = {};
+    function setLoading(btn, loading) {
+      if (!btn) return;
+      if (!origHTML[btn.id]) origHTML[btn.id] = btn.innerHTML;
+      if (loading) {
+        btn.disabled = true;
+        btn.innerHTML = `<svg class="animate-spin" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 1-6.36 2.64"/></svg><span>Processing...</span>`;
+        btn.classList.add('opacity-70', 'cursor-wait');
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = origHTML[btn.id];
+        btn.classList.remove('opacity-70', 'cursor-wait');
+      }
+    }
+
+    function launchConfetti() {
+      const canvas = confettiCanvas;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.style.display = 'block';
+
+      const colors = ['#b9ff4a', '#8b5cf6', '#74e7ff', '#ffd84d', '#ff6b6b', '#ffffff', '#ff9f43', '#00d2d3', '#f97316', '#a3e635'];
+      const shapes = ['strip', 'strip', 'strip', 'dot', 'diamond', 'square'];
+      const pieces = [];
+      const count = 200;
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height * 0.35;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.random() * Math.PI * 2);
+        const speed = Math.random() * 12 + 3;
+        pieces.push({
+          x: cx + (Math.random() - 0.5) * 60,
+          y: cy + (Math.random() - 0.5) * 40,
+          w: Math.random() * 5 + 2,
+          h: Math.random() * 10 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          shape: shapes[Math.floor(Math.random() * shapes.length)],
+          rotation: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.3,
+          vx: Math.cos(angle) * speed * (Math.random() * 0.8 + 0.5),
+          vy: Math.sin(angle) * speed * (Math.random() * 0.8 + 0.5) - 4,
+          gravity: 0.25,
+          drag: 0.97,
+          opacity: 1,
+        });
+      }
+
+      let frame = 0;
+      const maxFrames = 200;
+
+      function drawPiece(p) {
+        ctx.save();
+        ctx.globalAlpha = p.opacity;
+        ctx.fillStyle = p.color;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+
+        if (p.shape === 'dot') {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.w * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.shape === 'strip') {
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        } else if (p.shape === 'square') {
+          const s = p.w + 1;
+          ctx.fillRect(-s / 2, -s / 2, s, s);
+        } else if (p.shape === 'diamond') {
+          const s = p.w + 2;
+          ctx.beginPath();
+          ctx.moveTo(0, -s);
+          ctx.lineTo(s * 0.6, 0);
+          ctx.lineTo(0, s);
+          ctx.lineTo(-s * 0.6, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function update() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        frame++;
+
+        pieces.forEach(p => {
+          p.rotation += p.rotSpeed;
+          p.vx *= p.drag;
+          p.vy += p.gravity;
+          p.vy *= p.drag;
+          p.x += p.vx;
+          p.y += p.vy;
+          if (frame > maxFrames * 0.55) {
+            p.opacity -= 0.018;
+            if (p.opacity < 0) p.opacity = 0;
+          }
+          drawPiece(p);
+        });
+
+        if (frame < maxFrames && pieces.some(p => p.opacity > 0)) {
+          requestAnimationFrame(update);
+        } else {
+          canvas.style.display = 'none';
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      update();
+    }
+
+    function showActivationSuccess(email) {
+      premiumActivated = true;
+      instructionCard.classList.add('hidden');
+      successCard.classList.remove('hidden');
+      successEmail.textContent = email;
+
+      linkFieldBlock.classList.add('hidden');
+
+      verifyBtn.disabled = true;
+      verifyBtn.classList.add('btn-disabled-permanent');
+
+      resetBtn.classList.remove('hidden');
+      launchConfetti();
+    }
+
+    /* API ENDPOINT CALLS */
+    sendBtn?.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+      if (!email || !email.includes('@')) {
+        showResponse('Enter a valid email address.', 'error');
+        addLog('ERROR — alamat email tidak valid.');
+        return;
+      }
+
+      currentEmail = email;
+      currentJobId = null;
+      setLoading(sendBtn, true);
+      showResponse('Mengirim magic link ke email kamu...', 'info');
+      addLog(`SEND — mengirim ke ${email}`);
+
+      try {
+        const res  = await fetch('/api/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+
+        if (data?.ok) {
+          currentJobId = data?.jobId || null;
+          addLog('SUCCESS — magic link sent successfully!');
+          addLog(`INFO — cek inbox/spam di ${email}`);
+          if (currentJobId) addLog(`INFO — jobId: ${currentJobId}`);
+          showResponse({ ok: true, message: 'Magic link berhasil dikirim!' }, 'success');
+          setStep('step2');
+        } else {
+          addLog('ERROR — ' + (data?.error || 'gagal mengirim.'));
+          showResponse(`Failed: ${data?.error || 'Gagal mengirim link.'}`, 'error');
+        }
+      } catch (err) {
+        addLog('ERROR — ' + err.message);
+        showResponse(`Error: ${err.message}`, 'error');
+      } finally {
+        setLoading(sendBtn, false);
+      }
+    });
+
+    verifyBtn?.addEventListener('click', async () => {
+      if (premiumActivated) return;
+
+      const link = magicInput.value.trim();
+      if (link.length < 10) {
+        showResponse('Tempel verification link dari email terlebih dahulu.', 'error');
+        addLog('ERROR — verification link kosong/tidak valid.');
+        return;
+      }
+
+      setLoading(verifyBtn, true);
+      showResponse('Memverifikasi link...', 'info');
+      addLog('VERIFY — memverifikasi link...');
+
+      try {
+        const res  = await fetch('/api/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: currentEmail, link, jobId: currentJobId })
+        });
+        const data = await res.json();
+
+        if (data?.ok) {
+          addLog('SUCCESS — Link successfully verified!');
+          addLog('SUCCESS — PREMIUM AKTIF!');
+          const responseData = data.data || { duration: '1 Year', status: 'active' };
+          if (!responseData.duration) responseData.duration = '1 Year';
+          showResponse({ ok: true, message: data.message || 'Premium berhasil diaktifkan!', data: responseData }, 'success');
+          setLoading(verifyBtn, false);
+          showActivationSuccess(currentEmail);
+        } else {
+          addLog('ERROR — ' + (data?.error || 'verifikasi gagal.'));
+          showResponse(`Failed: ${data?.error || 'Verification failed.'}`, 'error');
+          setLoading(verifyBtn, false);
+        }
+      } catch (err) {
+        addLog('ERROR — ' + err.message);
+        showResponse(`Error: ${err.message}`, 'error');
+        setLoading(verifyBtn, false);
+      }
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      premiumActivated = false;
+      emailInput.value = '';
+      magicInput.value = '';
+      currentEmail = '';
+      currentJobId = null;
+
+      instructionCard.classList.remove('hidden');
+      successCard.classList.add('hidden');
+      linkFieldBlock.classList.remove('hidden');
+
+      verifyBtn.disabled = false;
+      verifyBtn.classList.remove('btn-disabled-permanent');
+      if (origHTML['verifyBtn']) verifyBtn.innerHTML = origHTML['verifyBtn'];
+
+      resetBtn.classList.add('hidden');
+      responseEl.classList.add('hidden');
+      setStep('step1');
+
+      addLog('INFO — reset. Siap aktivasi akun lain.');
+    });
+
+    clearLogBtn?.addEventListener('click', () => {
+      logEl.textContent = '[SYSTEM] Log dibersihkan.';
+    });
+
+    emailInput?.addEventListener('keypress', e => { if (e.key === 'Enter' && !sendBtn.disabled) sendBtn.click(); });
+    magicInput?.addEventListener('keypress', e => { if (e.key === 'Enter' && !verifyBtn.disabled) verifyBtn.click(); });
+
+    /* ─── TOKO & SIDEBAR FUNCTIONS ─── */
+    const admin1 = "6285122688033";
+    const admin2 = "6281328631881";
+    let selectedProduct = "";
+
+    function openAdminModal(product){
+      selectedProduct = product;
+      document.getElementById("adminModal").classList.add("active");
+    }
+
+    function closeAdminModal(){
+      document.getElementById("adminModal").classList.remove("active");
+    }
+
+    function order(adminNumber){
+      const pesan=`Halo Tama Store 👋
+
+Saya ingin membeli:
+📦 ${selectedProduct}
+
+Mohon info cara pembayarannya.`;
+
+      window.open(`https://wa.me/${adminNumber}?text=${encodeURIComponent(pesan)}`,"_blank");
+      closeAdminModal();
+    }
+
+    function toggleMenu(){
+      document.getElementById("sidebar").classList.toggle("active");
+    }
+
+    /* AI BOT RESPONSES */
+    function sendAIMessage() {
+      const input = document.getElementById('aiInput');
+      const chatbox = document.getElementById('chatbox');
+      const text = input.value.trim();
+
+      if (!text) return;
+
+      const userMsg = document.createElement('div');
+      userMsg.className = 'chat-msg user';
+      userMsg.innerText = text;
+      chatbox.appendChild(userMsg);
+
+      input.value = '';
+      chatbox.scrollTop = chatbox.scrollHeight;
+
+      setTimeout(() => {
+        const botMsg = document.createElement('div');
+        botMsg.className = 'chat-msg bot';
+        botMsg.innerText = getAIResponse(text);
+        chatbox.appendChild(botMsg);
+        chatbox.scrollTop = chatbox.scrollHeight;
+      }, 500);
+    }
+
+    function handleKeyPress(e) {
+      if (e.key === 'Enter') sendAIMessage();
+    }
+
+    function getAIResponse(query) {
+      const q = query.toLowerCase();
+
+      if (q.includes('am') || q.includes('alight motion')) {
+        return "Kamu bisa mengaktifkan AM Premium secara gratis di Generator bagian atas, atau membeli AM Premium seharga Rp1.000 (1 tahun, No Watermark) lewat Admin 1/2.";
+      } else if (q.includes('edit') || q.includes('jasa')) {
+        return "Jasa Edit tersedia seharga 500P dan sudah dipesan 85+ kali. Kamu bisa request gaya edit ke Admin 1 atau Admin 2!";
+      } else if (q.includes('capcut') || q.includes('wink')) {
+        return "Untuk CapCut dan Wink Premium statusnya masih 'Coming Soon' / Belum tersedia ya 😁";
+      } else if (q.includes('bayar') || q.includes('pembayaran') || q.includes('dana') || q.includes('gopay')) {
+        return "Pembayaran bisa melalui DANA, GOPAY, atau OVO ke nomor 085122688033.";
+      } else if (q.includes('admin') || q.includes('wa') || q.includes('nomor')) {
+        return "Kami memiliki 2 Admin Aktif:\n- Admin 1: 0851-2268-8033\n- Admin 2: 0813-2863-1881";
+      } else if (q.includes('aman') || q.includes('garansi') || q.includes('terjual')) {
+        return "Tama Store 100% Amanah! Total pesanan berhasil kami sudah mencapai lebih dari 500+ transaksi.";
+      } else {
+        return "Maaf, saya AI Beta. Kalau butuh bantuan lebih lanjut, kamu bisa langsung menghubungi Admin 1 atau Admin 2 via WhatsApp!";
+      }
+    }
+  </script>
+</body>
+</html>
